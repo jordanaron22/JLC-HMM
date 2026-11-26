@@ -2,7 +2,7 @@
 
 declare -A ResourceLimit
 
-array_start=101
+array_start=126
 array_end=250
 
 # key: simulation_days|num_people|fit_mix_num|model_type|emission_overlap
@@ -57,6 +57,53 @@ ResourceLimit["3|5000|7|joint|low"]="14 8"
 ResourceLimit["7|5000|7|joint|low"]="14 13"
 
 
+# Joint class-count sweep at medium and high emission overlap.
+# Start with the existing first-pass allowances. For longer fits, also scale
+# the observed low-overlap maximum by the five-class 95th-percentile runtime
+# ratio for the same duration and overlap. Cap that extrapolation at 3x.
+# Memory adds 1 GB to the matching low-overlap limit.
+ResourceLimit["1|5000|1|joint|mid"]="5 7"
+ResourceLimit["1|5000|2|joint|mid"]="6 7"
+ResourceLimit["1|5000|3|joint|mid"]="7 7"
+ResourceLimit["1|5000|4|joint|mid"]="7 7"
+ResourceLimit["1|5000|6|joint|mid"]="18 8"
+ResourceLimit["1|5000|7|joint|mid"]="23 9"
+
+ResourceLimit["3|5000|1|joint|mid"]="7 7"
+ResourceLimit["3|5000|2|joint|mid"]="6 7"
+ResourceLimit["3|5000|3|joint|mid"]="6 7"
+ResourceLimit["3|5000|4|joint|mid"]="7 7"
+ResourceLimit["3|5000|6|joint|mid"]="18 11"
+ResourceLimit["3|5000|7|joint|mid"]="24 9"
+
+ResourceLimit["7|5000|1|joint|mid"]="5 8"
+ResourceLimit["7|5000|2|joint|mid"]="6 8"
+ResourceLimit["7|5000|3|joint|mid"]="9 10"
+ResourceLimit["7|5000|4|joint|mid"]="8 9"
+ResourceLimit["7|5000|6|joint|mid"]="18 12"
+ResourceLimit["7|5000|7|joint|mid"]="24 14"
+
+ResourceLimit["1|5000|1|joint|high"]="6 7"
+ResourceLimit["1|5000|2|joint|high"]="6 7"
+ResourceLimit["1|5000|3|joint|high"]="8 7"
+ResourceLimit["1|5000|4|joint|high"]="9 7"
+ResourceLimit["1|5000|6|joint|high"]="23 8"
+ResourceLimit["1|5000|7|joint|high"]="30 9"
+
+ResourceLimit["3|5000|1|joint|high"]="12 7"
+ResourceLimit["3|5000|2|joint|high"]="10 7"
+ResourceLimit["3|5000|3|joint|high"]="14 7"
+ResourceLimit["3|5000|4|joint|high"]="17 7"
+ResourceLimit["3|5000|6|joint|high"]="29 11"
+ResourceLimit["3|5000|7|joint|high"]="39 9"
+
+ResourceLimit["7|5000|1|joint|high"]="7 8"
+ResourceLimit["7|5000|2|joint|high"]="9 8"
+ResourceLimit["7|5000|3|joint|high"]="11 10"
+ResourceLimit["7|5000|4|joint|high"]="16 9"
+ResourceLimit["7|5000|6|joint|high"]="25 12"
+ResourceLimit["7|5000|7|joint|high"]="30 14"
+
 ScenarioKeys=(
     # "1|5000|5|joint|low"
     # "3|5000|5|joint|low"
@@ -70,17 +117,17 @@ ScenarioKeys=(
     # "3|5000|5|joint|high"
     # "7|5000|5|joint|high"
 
-    "1|5000|5|two_stage|low"
-    "3|5000|5|two_stage|low"
-    "7|5000|5|two_stage|low"
+    # "1|5000|5|two_stage|low"
+    # "3|5000|5|two_stage|low"
+    # "7|5000|5|two_stage|low"
 
-    "1|5000|5|two_stage|mid"
-    "3|5000|5|two_stage|mid"
-    "7|5000|5|two_stage|mid"
+    # "1|5000|5|two_stage|mid"
+    # "3|5000|5|two_stage|mid"
+    # "7|5000|5|two_stage|mid"
 
-    "1|5000|5|two_stage|high"
-    "3|5000|5|two_stage|high"
-    "7|5000|5|two_stage|high"
+    # "1|5000|5|two_stage|high"
+    # "3|5000|5|two_stage|high"
+    # "7|5000|5|two_stage|high"
 
     # "1|5000|1|joint|low"
     # "1|5000|2|joint|low"
@@ -102,6 +149,49 @@ ScenarioKeys=(
     # "7|5000|4|joint|low"
     # "7|5000|6|joint|low"
     # "7|5000|7|joint|low"
+
+    # Joint fits beyond the existing five-class runs at medium and high overlap.
+    "1|5000|1|joint|mid"
+    "1|5000|2|joint|mid"
+    "1|5000|3|joint|mid"
+    "1|5000|4|joint|mid"
+    "1|5000|6|joint|mid"
+    "1|5000|7|joint|mid"
+
+    "3|5000|1|joint|mid"
+    "3|5000|2|joint|mid"
+    "3|5000|3|joint|mid"
+    "3|5000|4|joint|mid"
+    "3|5000|6|joint|mid"
+    "3|5000|7|joint|mid"
+
+    "7|5000|1|joint|mid"
+    "7|5000|2|joint|mid"
+    "7|5000|3|joint|mid"
+    "7|5000|4|joint|mid"
+    "7|5000|6|joint|mid"
+    "7|5000|7|joint|mid"
+
+    "1|5000|1|joint|high"
+    "1|5000|2|joint|high"
+    "1|5000|3|joint|high"
+    "1|5000|4|joint|high"
+    "1|5000|6|joint|high"
+    "1|5000|7|joint|high"
+
+    "3|5000|1|joint|high"
+    "3|5000|2|joint|high"
+    "3|5000|3|joint|high"
+    "3|5000|4|joint|high"
+    "3|5000|6|joint|high"
+    "3|5000|7|joint|high"
+
+    "7|5000|1|joint|high"
+    "7|5000|2|joint|high"
+    "7|5000|3|joint|high"
+    "7|5000|4|joint|high"
+    "7|5000|6|joint|high"
+    "7|5000|7|joint|high"
 
 )
 
@@ -181,7 +271,7 @@ for scenario_key in "${ScenarioKeys[@]}"; do
         expected_file_prefix="${expected_file_prefix}Reduced"
     fi
 
-    submitted_job_id=$(sbatch --parsable --job-name="$job_name" --time="${requested_time}":00:00 --mem="${requested_mem}"gb SubLoopJMHMM.sh $fit_mix_num $model_type $data_source $run_bootstrap $init_jitter_scale $run_leave_one_out_cv $use_hot_start $simulation_days $num_people $true_mix_num $save_reduced_output $class_selection_run $emission_overlap $requested_time $requested_mem)
+    submitted_job_id=$(sbatch --parsable --array="${array_start}-${array_end}" --job-name="$job_name" --time="${requested_time}":00:00 --mem="${requested_mem}"gb SubLoopJMHMM.sh $fit_mix_num $model_type $data_source $run_bootstrap $init_jitter_scale $run_leave_one_out_cv $use_hot_start $simulation_days $num_people $true_mix_num $save_reduced_output $class_selection_run $emission_overlap $requested_time $requested_mem)
 
     for sim_num in $(seq "$array_start" "$array_end"); do
         expected_file="Routputs/${expected_file_prefix}TrueMix${true_mix_num}FitMix${fit_mix_num}Seed${sim_num}len96.rda"
