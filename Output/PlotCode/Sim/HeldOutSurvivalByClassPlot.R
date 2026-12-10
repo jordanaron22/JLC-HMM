@@ -25,8 +25,8 @@ if (!length(parsed_files)) {
 days <- c(1, 3, 7)
 class_counts <- 1:7
 true_classes <- 5L
-metric_labels <- c(cindex = "Held-out C-index", ibs = "Held-out IBS")
-overlap_labels <- c(low = "Low", mid = "Medium", high = "High")
+metric_labels <- c(cindex = "Test C-index", ibs = "Test IBS")
+separation_labels <- c(low = "High")
 scenario_key <- c("simulation_days", "emission_overlap")
 candidate_key <- c(scenario_key, "fit_mix_num")
 fit_key <- c(candidate_key, "sim_num")
@@ -37,7 +37,7 @@ read_scores <- function(file) {
     parsed,
     model_type == "joint" & data_source == "simulation" & num_people == 5000 &
       true_mix_num == true_classes & simulation_days %in% days &
-      fit_mix_num %in% class_counts & emission_overlap %in% names(overlap_labels) &
+      fit_mix_num %in% class_counts & emission_overlap %in% names(separation_labels) &
       class_selection_run & save_reduced_output & init_jitter_scale > 0 &
       !run_bootstrap & !run_leave_one_out_cv & !use_hot_start
   )
@@ -72,10 +72,12 @@ if (nrow(scores) == 0L) {
   stop("No matched replicates across the available candidates.")
 }
 replicates <- unique(scores[c(scenario_key, "sim_num")])
-message("Matched replicates by follow-up duration and overlap:")
-print(with(replicates, table(Days = factor(simulation_days, levels = days),
-                             Overlap = factor(emission_overlap,
-                                              levels = names(overlap_labels)))))
+message("Matched replicates by follow-up duration and latent class separation:")
+print(with(replicates, table(
+  Days = factor(simulation_days, levels = days),
+  Separation = factor(emission_overlap, names(separation_labels),
+                      unname(separation_labels))
+)))
 
 plot_data <- do.call(rbind, lapply(names(metric_labels), function(metric) {
   means <- aggregate(list(mean_score = scores[[metric]]),
@@ -87,7 +89,7 @@ plot_data <- do.call(rbind, lapply(names(metric_labels), function(metric) {
 # Keep empty candidate rows so lines break at missing interior class counts.
 plot_grid <- expand.grid(
   simulation_days = days,
-  emission_overlap = names(overlap_labels),
+  emission_overlap = names(separation_labels),
   fit_mix_num = class_counts,
   metric = names(metric_labels),
   stringsAsFactors = FALSE
@@ -101,31 +103,27 @@ if (missing_candidates > 0L) {
   caption <- paste(caption, "Only available fits are shown.")
 }
 
-day_labels <- c("1 day", "3 days", "7 days")
+day_labels <- paste("Days of Longitudinal Follow-Up:", days)
 plot_data$follow_up <- factor(plot_data$simulation_days, days, day_labels)
 plot_data$metric <- factor(plot_data$metric, names(metric_labels),
                            unname(metric_labels))
 
-plot_data$overlap <- factor(plot_data$emission_overlap, names(overlap_labels),
-                            unname(overlap_labels))
-survival_plot <- ggplot(plot_data, aes(fit_mix_num, mean_score, colour = overlap)) +
-  geom_vline(xintercept = true_classes, linetype = "dashed", colour = "grey50") +
+survival_plot <- ggplot(plot_data, aes(fit_mix_num, mean_score)) +
+  geom_vline(xintercept = true_classes, linetype = "dashed", colour = "black") +
   geom_line(linewidth = 0.65, na.rm = TRUE) +
   geom_point(size = 1.6, na.rm = TRUE) +
-  scale_colour_viridis_d(end = .85, name = "Emission overlap") +
   facet_grid(metric ~ follow_up, scales = "free_y") +
   scale_x_continuous(breaks = class_counts) +
   scale_y_continuous(labels = function(x) sprintf("%.3f", x)) +
   labs(
-    title = "Held-Out Survival Metric by Latent Class Count",
+    # title = "Out-of-Sample C-Index/IBS by Number or Latent Classes",
     x = "Fitted latent classes",
-    y = "Mean test score"
+    y = "Mean score"
   ) +
   theme_bw(base_size = 11) +
   theme(panel.grid.minor = element_blank(),
         panel.grid.major.x = element_blank(),
-        strip.text = element_text(face = "bold"),
-        legend.position = "top")
+        strip.text = element_text(face = "bold"))
 
 dir.create(dirname(plot_file), recursive = TRUE, showWarnings = FALSE)
 ggsave(plot_file, plot = survival_plot, width = 10, height = 5.5, dpi = 300)
